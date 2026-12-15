@@ -43,6 +43,8 @@ window.CONFIG = {
   },
 
   // ---- Character ------------------------------------------------------
+  // Any animated image works (.webp, .gif, .png). Upload it to assets/ and put its path here.
+  characterImage: 'assets/character.webp',
   characterLines: [
     'six... seven...', 'did you hear that?', 'save your game first',
     'herbs are medicine', 'the hallway is longer at night', 'pass it ->',

@@ -13,7 +13,7 @@ A first-person "joint simulator" in a survival-horror save room. Plain HTML/CSS/
 | --- | --- |
 | Slogan, emoticon, secret word, playlist, volumes, paper colors, achievements, phone texts, ticker lines, 88x31 buttons | `js/config.js` (the `CONFIG` block) |
 | Away message + journal entries | `diary.txt` |
-| Your character | `assets/character.webp` (any animated WebP with transparency; the layout reads its aspect ratio) |
+| Your character | upload an animated image to `assets/` and set `characterImage` in `js/config.js` (WebP or GIF; a transparent background looks best). The layout reads its shape. |
 | Link preview image | `assets/og-image.png` (1200x630) |
 | Site URL in the preview tags | the `og:url` / `og:image` / `twitter:image` lines in `index.html` |
 

@@ -416,6 +416,7 @@ function boot() {
 
   // layout now, after fonts, after the character image, and on resize
   const img = $('character').querySelector('img');
+  if (C.characterImage && !img.src.endsWith(C.characterImage)) img.src = C.characterImage;
   const fromImg = () => { if (img.naturalWidth) charAspect = img.naturalWidth / img.naturalHeight; relayout(); };
   img.complete ? fromImg() : img.addEventListener('load', fromImg);
   relayout();
