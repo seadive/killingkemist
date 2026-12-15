@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Referrer policy: YouTube's embed needs to see our origin, or it throws error 153. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>hai im $EADIVE</title>
+  <meta name="description" content="A survival-horror save room. Take a hit, flip the channel, don't open the east wing door.">
+  <meta name="theme-color" content="#0d0f0b">
+
+  <!-- Icons -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Open Graph / Twitter cards (absolute URLs: change if the site moves) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="$EADIVE">
+  <meta property="og:title" content="hai im $EADIVE">
+  <meta property="og:description" content="A survival-horror save room. Take a hit, flip the channel, don't open the east wing door.">
+  <meta property="og:url" content="https://killingkemist.github.io/">
+  <meta property="og:image" content="https://killingkemist.github.io/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A grimy CRT monitor and a glowing joint in a dark mansion save room">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="hai im $EADIVE">
+  <meta name="twitter:description" content="A survival-horror save room. Take a hit, flip the channel.">
+  <meta name="twitter:image" content="https://killingkemist.github.io/assets/og-image.png">
+
+  <!-- Fonts: Special Elite (typewriter), Nosifer (dripping wordmark), VT323 (CRT/LCD). All OFL. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nosifer&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Three.js from a CDN via an import map -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+</head>
+<body class="theme-mansion">
+
+  <!-- ===== Background layers ===== -->
+  <canvas id="bg" aria-hidden="true"></canvas>       <!-- painted hallway (redrawn on resize/theme) -->
+  <canvas id="fx" aria-hidden="true"></canvas>       <!-- rain, fog, dust, moths, flicker -->
+  <canvas id="three" aria-label="A lit joint. Click or press Space to take a hit."></canvas>
+  <canvas id="trail" aria-hidden="true"></canvas>    <!-- cursor ember trail + easter-egg rain -->
+
+  <!-- ===== Wordmark ===== -->
+  <header id="slogan" class="anchor">
+    <h1 id="wordmark" aria-label="hai im $EADIVE"></h1>
+    <div id="emoticon"></div>
+  </header>
+
+  <!-- ===== CRT security monitor ===== -->
+  <section id="monitor" class="anchor" aria-label="Security monitor">
+    <div class="crt-body">
+      <div class="crt-label">CAM <span id="cam-no">01</span> · SECURITY</div>
+      <div class="crt-screen" id="crt-screen">
+        <div id="yt-holder"></div>
+        <canvas id="static" aria-hidden="true"></canvas>
+        <div class="crt-osd" id="crt-osd">NO SIGNAL</div>
+        <div class="crt-hint hidden" id="crt-hint">▶ tap the monitor</div>
+        <div class="crt-tapzone hidden" id="crt-tapzone" title="Remote"></div>
+        <div class="crt-glass" aria-hidden="true"></div>
+      </div>
+      <div class="crt-bottom">
+        <span class="crt-led" id="crt-led"></span>
+        <span class="crt-brand">WATCHMAN-9</span>
+        <button class="crt-remote-btn" id="crt-remote-btn" aria-label="Show remote">REMOTE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Character (original pixel-art survivor; swap assets/character.webp for your own) ===== -->
+  <div id="character" class="anchor" role="button" tabindex="0" aria-label="My character. Tap to say hi.">
+    <img src="assets/character.webp" alt="" draggable="false">
+    <div class="bubble hidden" id="char-bubble"></div>
+  </div>
+
+  <!-- ===== HUD: hits, paper, theme, sound ===== -->
+  <div id="hud" class="anchor">
+    <div class="hud-hits"><span class="hud-k">HITS</span> <span id="hits">0</span></div>
+    <div class="hud-row" id="swatches" aria-label="Paper color"></div>
+    <div class="hud-row" id="themes" aria-label="Theme">
+      <button data-theme="mansion">mansion</button>
+      <button data-theme="lab">lab</button>
+      <button data-theme="blackout">blackout</button>
+    </div>
+    <div class="hud-row">
+      <button id="mute-all" aria-pressed="false">🔊 sound</button>
+      <button id="more-btn" class="hidden">☰ more</button>
+    </div>
+  </div>
+
+  <!-- ===== Floating items: placed into free space by js/layout.js ===== -->
+  <nav id="icons" class="floater" data-variants="col,grid,row">
+    <button class="dicon" data-open="games"><span class="ico ico-games"></span><span>games.exe</span></button>
+    <button class="dicon" data-open="playlist"><span class="ico ico-tape"></span><span>playlist</span></button>
+    <button class="dicon" data-open="secret"><span class="ico ico-txt"></span><span>secret_file.txt</span></button>
+    <button class="dicon" data-open="itembox"><span class="ico ico-box"></span><span>item box</span></button>
+  </nav>
+
+  <div id="remote" class="floater" aria-label="Remote control">
+    <div class="rm-lcd"><span id="rm-ch">CH --</span><div class="rm-title"><span id="rm-title">no signal</span></div></div>
+    <div class="rm-row">
+      <button id="rm-power" title="Power">⏻</button>
+      <button id="rm-mute" title="Mute">🔇</button>
+      <button id="rm-shuffle" title="Shuffle">⤮</button>
+    </div>
+    <div class="rm-row">
+      <button id="rm-chdown" title="Channel down">CH−</button>
+      <button id="rm-chup" title="Channel up">CH+</button>
+    </div>
+    <div class="rm-pad" id="rm-pad"></div>
+    <button class="rm-close hidden" id="rm-close">close</button>
+  </div>
+
+  <aside id="status" class="floater" aria-label="Away message">
+    <div class="st-head">away message</div>
+    <div class="st-line"><b>mood:</b> <span id="st-mood">…</span></div>
+    <div class="st-line"><b>listening:</b> <span id="st-listening">…</span></div>
+    <div class="st-line"><b>status:</b> <span id="st-status">…</span></div>
+  </aside>
+
+  <div id="journal" class="floater" role="button" tabindex="0" aria-label="Open my journal">
+    <div class="jr-book">
+      <div class="jr-pages"></div>
+      <div class="jr-cover"><span class="jr-title">JOURNAL</span><span class="jr-lock"></span></div>
+    </div>
+  </div>
+
+  <div id="pet" class="floater" role="button" tabindex="0" aria-label="Virtual pet. Tap to make it dance.">
+    <canvas id="pet-canvas" width="64" height="64"></canvas>
+    <div class="pet-hearts" id="pet-hearts"></div>
+  </div>
+
+  <div id="phone" class="floater" role="button" tabindex="0" aria-label="Flip phone">
+    <div class="ph-top"><div class="ph-screen"><div class="ph-from" id="ph-from">no msgs</div><div class="ph-msg" id="ph-msg">…</div></div></div>
+    <div class="ph-bot"><div class="ph-keys"></div></div>
+  </div>
+
+  <div id="cassette" class="floater" role="button" tabindex="0" title="Typewriter Tap"><div class="disc"></div></div>
+  <div id="headphones" class="floater" role="button" tabindex="0" title="Herb Pop"><div class="hp-ico"></div></div>
+
+  <div class="floater sticker" id="st-herb" data-sticker="herb"></div>
+  <div class="floater sticker" id="st-ribbon" data-sticker="ribbon"></div>
+  <div class="floater sticker" id="st-key" data-sticker="key"></div>
+  <div class="floater sticker" id="st-camera" data-sticker="camera"></div>
+  <div class="floater sticker" id="st-save" data-sticker="save"></div>
+
+  <div id="buttons88" class="floater" data-variants="row,grid,col"></div>
+
+  <!-- ===== Overlays ===== -->
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="darkness" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+  <div id="scanlines" aria-hidden="true"></div>
+
+  <footer id="ticker" class="anchor"><div class="tk-track" id="tk-track"></div></footer>
+
+  <div id="windows"></div>   <!-- old-PC windows live here -->
+  <div id="toasts"></div>    <!-- FILE OBTAINED notes -->
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- Shown if opened as file:// (modules can't load there) or if scripts fail. -->
+  <div id="fileproto" class="hidden"><div><p>open me from my link</p><small>(this page needs to be served over http(s) — try GitHub Pages)</small></div></div>
+  <noscript><div id="noscript">this save room needs JavaScript.</div></noscript>
+
+  <script>
+    // Plain (non-module) check that runs even from file://
+    if (location.protocol === 'file:') document.getElementById('fileproto').classList.remove('hidden');
+  </script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
