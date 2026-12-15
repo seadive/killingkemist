@@ -4,7 +4,7 @@ A first-person "joint simulator" in a survival-horror save room. Plain HTML/CSS/
 
 ## Run it
 
-- **GitHub Pages:** go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. It's served at <https://seadive.github.io/killingkemist.github.io/>.
+- **GitHub Pages:** go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. It's served at <https://seadive.github.io/killingkemist/>.
 - **Locally:** run `npx serve .` (or `python3 -m http.server`) and open the printed URL. Opening `index.html` straight from disk shows "open me from my link", because browser modules and the YouTube player need http(s).
 
 ## Things you'll want to edit
