@@ -278,13 +278,30 @@ export function createJoint(canvasEl, { lite = false, reducedMotion = false, pap
   const sparkMat = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffa040, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
   const sparks = new Flakes(60, sparkMat, .05); scene.add(sparks.mesh);
 
-  /* --- poses: idle, and "raised toward the camera" --- */
-  const POSE_IDLE = { x: 0, y: 0, z: 0, rx: .12, ry: .55, rz: .3 };
-  const POSE_HIT  = { x: .2, y: -.3, z: 1.1, rx: .08, ry: 1.0, rz: .22 };
-  function applyPose(a, b, k, bob = 0, sway = 0) {
-    const l = (p) => a[p] + (b[p] - a[p]) * k;
-    holder.position.set(l('x'), l('y') + bob, l('z'));
-    holder.rotation.set(l('rx'), l('ry') + sway * .5, l('rz') + sway);
+  /* --- poses ---
+     idle: held out in front, crutch toward you, ember angled away.
+     hit:  brought right up to your mouth. The crutch end lands just below the
+           bottom-centre of the screen and the ember points away and up, so you
+           look down the length of the joint like you're the one hitting it. */
+  const POSE_IDLE = { x: 0, y: 0, z: 0, rx: .1, ry: .85, rz: .32 };
+  const qIdle = new THREE.Quaternion(), qHit = new THREE.Quaternion(), pIdle = new THREE.Vector3(), pHit = new THREE.Vector3();
+  const eIdle = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0), hitDir = new THREE.Vector3(), lipNdc = new THREE.Vector2(.05, -.94);
+  const lipRay = new THREE.Raycaster();
+  function computeHitPose() {
+    lipRay.setFromCamera(lipNdc, camera);
+    const lip = lipRay.ray.origin.clone().addScaledVector(lipRay.ray.direction, 1.0);   // where the crutch touches your lips
+    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+    hitDir.copy(fwd).addScaledVector(new THREE.Vector3(0, 1, 0), .3).addScaledVector(new THREE.Vector3(1, 0, 0), .16).normalize();
+    qHit.setFromUnitVectors(X, hitDir);
+    pHit.copy(lip).addScaledVector(hitDir, L / 2);       // holder sits at the joint's middle
+  }
+  function applyPose(k, bob = 0, sway = 0) {
+    eIdle.set(POSE_IDLE.rx, POSE_IDLE.ry + sway * .5, POSE_IDLE.rz + sway);
+    qIdle.setFromEuler(eIdle); pIdle.set(POSE_IDLE.x, POSE_IDLE.y + bob, POSE_IDLE.z);
+    if (k <= 0) { holder.position.copy(pIdle); holder.quaternion.copy(qIdle); return; }
+    computeHitPose();
+    holder.position.lerpVectors(pIdle, pHit, k);
+    holder.quaternion.slerpQuaternions(qIdle, qHit, k);
   }
 
   /* --- fitting into a screen rect (called by layout.js) --- */
@@ -303,9 +320,9 @@ export function createJoint(canvasEl, { lite = false, reducedMotion = false, pap
     }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  function unionBox() {   // the joint's footprint across its whole range of motion
-    const boxes = [0, .5, 1].map(k => { applyPose(POSE_IDLE, POSE_HIT, k, 0, 0); return projectedBox(); });
-    applyPose(POSE_IDLE, POSE_HIT, hitK, 0, 0);
+  function unionBox() {   // the joint's resting footprint (the hit itself comes up to the viewer, past the UI)
+    const boxes = [0].map(k => { applyPose(k, 0, 0); return projectedBox(); });
+    applyPose(hitK, 0, 0);
     const x0 = Math.min(...boxes.map(b => b.x)), y0 = Math.min(...boxes.map(b => b.y));
     const x1 = Math.max(...boxes.map(b => b.x + b.w)), y1 = Math.max(...boxes.map(b => b.y + b.h));
     const pad = 6; // bob room
@@ -419,7 +436,7 @@ export function createJoint(canvasEl, { lite = false, reducedMotion = false, pap
     // ---- idle bob / sway ----
     const bob = reducedMotion ? 0 : Math.sin(time * 1.3) * .04 * (1 - hitK);
     const sway = reducedMotion ? 0 : Math.sin(time * .8) * .03 * (1 - hitK);
-    applyPose(POSE_IDLE, POSE_HIT, hitK, bob, sway);
+    applyPose(hitK, bob, sway);
     holder.updateMatrixWorld(true);
 
     // ---- ember flicker ----
