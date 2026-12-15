@@ -103,6 +103,7 @@ function takeHit() {
   if (!joint || joint.hitting) return;
   sfx.unlock();
   tv.onHit();   // must run inside the user gesture so the TV can start with sound
+  document.body.classList.add('hitting');   // lift the 3D layer above the UI while it's at your lips
   joint.hit({
     onInhale() {
       sfx.inhale(1.3);
@@ -113,7 +114,7 @@ function takeHit() {
       updateTicker();
     },
     onLower() { $('vignette').classList.remove('hit'); },
-    onExhale() { sfx.exhale(2.0); },
+    onExhale() { sfx.exhale(2.0); document.body.classList.remove('hitting'); },
     onDone() {}
   });
 }

@@ -54,6 +54,7 @@ button { font: inherit; color: inherit; cursor: inherit; }
 #bg { z-index: 0; }
 #fx { z-index: 1; pointer-events: none; }
 #three { z-index: 3; touch-action: none; }
+body.hitting #three { z-index: 35; pointer-events: none; }
 #trail { z-index: 40; pointer-events: none; }
 
 /* ---------- Overlays ---------- */
