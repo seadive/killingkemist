@@ -175,7 +175,10 @@
     // Plain (non-module) check that runs even from file://
     if (location.protocol === 'file:') document.getElementById('fileproto').classList.remove('hidden');
   </script>
-  <script src="js/config.js"></script>
+  <script>
+    // Load config.js fresh every visit so edits show up right away (GitHub Pages caches files ~10 min).
+    document.write('<script src="js/config.js?t=' + Date.now() + '"><\/script>');
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
