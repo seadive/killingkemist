@@ -4,8 +4,8 @@
    ===================================================================== */
 window.CONFIG = {
   // ---- Identity -------------------------------------------------------
-  slogan: 'hai im $EADIVE',
-  nameInSlogan: '$EADIVE',          // tapping these letters 5x triggers the easter egg
+  slogan: 'hai im killingkemist',
+  nameInSlogan: 'killingkemist',          // tapping these letters 5x triggers the easter egg
   emoticon: '( ˘ ▽ ˘ )っ~',
   secretWord: 'herb',               // type this anywhere to make it rain
 
@@ -43,6 +43,8 @@ window.CONFIG = {
   },
 
   // ---- Character ------------------------------------------------------
+  // Any animated image works (.webp, .gif, .png). Upload it to assets/ and put its path here.
+  characterImage: 'assets/character.webp',
   characterLines: [
     'six... seven...', 'did you hear that?', 'save your game first',
     'herbs are medicine', 'the hallway is longer at night', 'pass it ->',
@@ -75,7 +77,7 @@ window.CONFIG = {
   ],
   visitCounterBase: 1987,           // the counter shows base + your visits (stored in this browser)
   buttons88: [                      // 88x31 webring buttons
-    { text: '$EADIVE est. 2002', bg: '#2a0f0f', fg: '#e8c7a0' },
+    { text: 'killingkemist est. 2002', bg: '#2a0f0f', fg: '#e8c7a0' },
     { text: 'HERB POWERED',      bg: '#16301a', fg: '#9be38c' },
     { text: 'SAVE? Y/N',         bg: '#1d1b14', fg: '#e8d9a8' },
     { text: 'NO SIGNAL',         bg: '#101418', fg: '#9ab8c8' },
